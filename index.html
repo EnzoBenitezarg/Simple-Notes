@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html class="dark" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#0A0A0A">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Notas Pro">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="format-detection" content="telephone=no">
+    <title>Notas Pro</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#4C1D95",
+                        "background-light": "#F3F4F6",
+                        "background-dark": "#0A0A0A",
+                        "surface-light": "#FFFFFF",
+                        "surface-dark": "#1C1C1E",
+                        "on-surface-light": "#1F2937",
+                        "on-surface-dark": "#E5E5E7",
+                        "on-surface-secondary-light": "#6B7280",
+                        "on-surface-secondary-dark": "#8E8E93",
+                    },
+                    fontFamily: {
+                        display: ["Inter", "sans-serif"],
+                    },
+                    borderRadius: {
+                        DEFAULT: "0.75rem",
+                    },
+                    animation: {
+                        'slide-up': 'slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                        'slide-down': 'slideDown 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                        'fade-in': 'fadeIn 0.2s ease-out',
+                        'scale-in': 'scaleIn 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+                    },
+                    keyframes: {
+                        slideUp: {
+                            '0%': { transform: 'translateY(100%)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        },
+                        slideDown: {
+                            '0%': { transform: 'translateY(-100%)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        },
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        scaleIn: {
+                            '0%': { transform: 'scale(0.9)', opacity: '0' },
+                            '100%': { transform: 'scale(1)', opacity: '1' },
+                        },
+                    },
+                },
+            },
+        };
+    </script>
+    
+    <style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            min-height: 100dvh;
+            overscroll-behavior-y: contain;
+        }
+        * {
+            -webkit-tap-highlight-color: transparent;
+        }
+        .note-card {
+            transition: transform 0.1s ease-out;
+        }
+        .note-card:active {
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body class="bg-background-dark font-display text-on-surface-dark overflow-hidden">
+    
+    <!-- Pantalla Principal -->
+    <div id="mainScreen" class="min-h-screen flex flex-col">
+        <!-- Header -->
+        <header class="sticky top-0 z-10 bg-background-dark/80 backdrop-blur-sm">
+            <div class="mx-auto max-w-md px-4 pt-6 pb-4">
+                <div class="flex items-center justify-between">
+                    <h1 class="text-3xl font-bold text-primary">Mis Notas</h1>
+                    <div class="flex items-center space-x-2">
+                        <button id="searchBtn" class="p-2 rounded-full text-on-surface-dark hover:bg-white/10 transition-all active:scale-95">
+                            <span class="material-symbols-outlined">search</span>
+                        </button>
+                        <button id="menuBtn" class="p-2 rounded-full text-on-surface-dark hover:bg-white/10 transition-all active:scale-95">
+                            <span class="material-symbols-outlined">more_vert</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Buscador -->
+        <div id="searchBar" class="hidden px-4 pb-4 animate-slide-down">
+            <div class="mx-auto max-w-md">
+                <div class="relative">
+                    <input type="text" id="searchInput" 
+                           placeholder="Buscar por texto, #etiqueta o color..."
+                           class="w-full bg-surface-dark text-on-surface-dark placeholder-on-surface-secondary-dark rounded-xl px-4 py-3 pl-10 border border-gray-800 focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all">
+                    <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-secondary-dark">search</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filtros -->
+        <nav class="sticky top-[76px] z-10 bg-background-dark pt-2 pb-4 px-4">
+            <div class="mx-auto max-w-md">
+                <div class="flex items-center space-x-2 overflow-x-auto pb-2 scrollbar-hide">
+                    <button data-filter="all" class="filter-btn flex-shrink-0 inline-flex items-center justify-center px-4 py-2 text-sm font-medium rounded-full bg-primary text-white border border-transparent transition-all active:scale-95">
+                        <span class="material-symbols-outlined text-base mr-2">list</span>
+                        Todas
+                    </button>
+                    <button data-filter="favorites" class="filter-btn flex-shrink-0 inline-flex items-center justify-center px-4 py-2 text-sm font-medium rounded-full bg-surface-dark text-on-surface-secondary-dark hover:bg-gray-700 transition-all border border-gray-700 active:scale-95">
+                        <span class="material-symbols-outlined text-base mr-2">star</span>
+                        Favoritas
+                    </button>
+                    <button data-filter="locked" class="filter-btn flex-shrink-0 inline-flex items-center justify-center px-4 py-2 text-sm font-medium rounded-full bg-surface-dark text-on-surface-secondary-dark hover:bg-gray-700 transition-all border border-gray-700 active:scale-95">
+                        <span class="material-symbols-outlined text-base mr-2">lock</span>
+                        Bloqueadas
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Lista de Notas -->
+        <main class="flex-1 overflow-y-auto px-4 pb-28">
+            <div class="mx-auto max-w-md">
+                <!-- Notas Ancladas -->
+                <div id="pinnedSection" class="hidden mb-6">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-on-surface-secondary-dark mb-3">ANCLADAS</h2>
+                    <div id="pinnedList" class="space-y-3"></div>
+                </div>
+
+                <!-- Todas las Notas -->
+                <div>
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-on-surface-secondary-dark mb-3">TODAS LAS NOTAS</h2>
+                    <div id="notesList" class="space-y-3"></div>
+                </div>
+            </div>
+        </main>
+
+        <!-- FAB -->
+        <div class="fixed bottom-6 right-6 z-20">
+            <button id="fabBtn" class="w-14 h-14 bg-primary rounded-2xl flex items-center justify-center text-white shadow-lg hover:bg-violet-800 transition-all transform hover:scale-105 active:scale-95">
+                <span class="material-symbols-outlined text-3xl">add</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Pantalla de Editor -->
+    <div id="editorScreen" class="hidden min-h-screen flex flex-col bg-background-dark">
+        <!-- Editor Header -->
+        <header class="sticky top-0 z-10 bg-background-dark/80 backdrop-blur-sm border-b border-gray-800">
+            <div class="mx-auto max-w-md px-4 py-3">
+                <div class="flex items-center justify-between">
+                    <button id="backBtn" class="p-2 rounded-full text-on-surface-dark hover:bg-white/10 transition-all active:scale-95">
+                        <span class="material-symbols-outlined">arrow_back</span>
+                    </button>
+                    <div class="flex items-center space-x-2">
+                        <button id="pinBtn" class="p-2 rounded-full text-on-surface-dark hover:bg-white/10 transition-all active:scale-95">
+                            <span class="material-symbols-outlined">push_pin</span>
+                        </button>
+                        <button id="lockBtn" class="p-2 rounded-full text-on-surface-dark hover:bg-white/10 transition-all active:scale-95">
+                            <span class="material-symbols-outlined">lock</span>
+                        </button>
+                        <button id="moreBtn" class="p-2 rounded-full text-on-surface-dark hover:bg-white/10 transition-all active:scale-95">
+                            <span class="material-symbols-outlined">more_vert</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Toolbar -->
+        <div id="toolbar" class="sticky top-[60px] z-10 bg-background-dark border-b border-gray-800 overflow-x-auto scrollbar-hide">
+            <div class="flex items-center space-x-2 px-4 py-3">
+                <button class="tool-btn flex-shrink-0 px-3 py-2 bg-surface-dark text-on-surface-dark rounded-lg border border-gray-700 hover:bg-gray-700 transition-all active:scale-95" data-action="h1">
+                    <span class="font-bold">H1</span>
+                </button>
+                <button class="tool-btn flex-shrink-0 px-3 py-2 bg-surface-dark text-on-surface-dark rounded-lg border border-gray-700 hover:bg-gray-700 transition-all active:scale-95" data-action="h2">
+                    <span class="font-bold">H2</span>
+                </button>
+                <button class="tool-btn flex-shrink-0 px-3 py-2 bg-surface-dark text-on-surface-dark rounded-lg border border-gray-700 hover:bg-gray-700 transition-all active:scale-95" data-action="h3">
+                    <span class="font-bold">H3</span>
+                </button>
+                <button class="tool-btn flex-shrink-0 p-2 bg-surface-dark text-on-surface-dark rounded-lg border border-gray-700 hover:bg-gray-700 transition-all active:scale-95" data-action="bold">
+                    <span class="material-symbols-outlined">format_bold</span>
+                </button>
+                <button class="tool-btn flex-shrink-0 p-2 bg-surface-dark text-on-surface-dark rounded-lg border border-gray-700 hover:bg-gray-700 transition-all active:scale-95" data-action="italic">
+                    <span class="material-symbols-outlined">format_italic</span>
+                </button>
+                <button class="tool-btn flex-shrink-0 p-2 bg-surface-dark text-on-surface-dark rounded-lg border border-gray-700 hover:bg-gray-700 transition-all active:scale-95" data-action="underline">
+                    <span class="material-symbols-outlined">format_underlined</span>
+                </button>
+                <button class="tool-btn flex-shrink-0 p-2 bg-surface-dark text-on-surface-dark rounded-lg border border-gray-700 hover:bg-gray-700 transition-all active:scale-95" data-action="list">
+                    <span class="material-symbols-outlined">format_list_bulleted</span>
+                </button>
+                <button class="tool-btn flex-shrink-0 p-2 bg-surface-dark text-on-surface-dark rounded-lg border border-gray-700 hover:bg-gray-700 transition-all active:scale-95" data-action="checklist">
+                    <span class="material-symbols-outlined">checklist</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Editor -->
+        <div class="flex-1 overflow-y-auto px-4 py-6">
+            <div class="mx-auto max-w-md">
+                <input type="text" id="noteTitle" 
+                       placeholder="Título" 
+                       class="w-full bg-transparent text-3xl font-bold text-on-surface-dark placeholder-on-surface-secondary-dark border-none focus:outline-none mb-4">
+                <div id="noteContent" 
+                     contenteditable="true" 
+                     data-placeholder="Escribe aquí..."
+                     class="min-h-[300px] text-on-surface-dark text-base leading-relaxed focus:outline-none empty:before:content-[attr(data-placeholder)] empty:before:text-on-surface-secondary-dark empty:before:italic"></div>
+            </div>
+        </div>
+
+        <!-- Editor Footer -->
+        <div class="sticky bottom-0 bg-background-dark/80 backdrop-blur-sm border-t border-gray-800 px-4 py-3">
+            <div class="mx-auto max-w-md flex items-center justify-between text-xs text-on-surface-secondary-dark">
+                <div class="flex items-center space-x-4">
+                    <span id="wordCount">0 palabras</span>
+                    <span>•</span>
+                    <span id="charCount">0 caracteres</span>
+                </div>
+                <button id="readModeBtn" class="p-2 rounded-full hover:bg-white/10 transition-all active:scale-95">
+                    <span class="material-symbols-outlined text-base">menu_book</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Menú Contextual -->
+    <div id="contextMenu" class="hidden fixed z-50 animate-scale-in"></div>
+
+    <!-- Menú Flotante de Selección -->
+    <div id="selectionMenu" class="hidden fixed z-50 bg-surface-dark/95 backdrop-blur-md rounded-2xl shadow-2xl border border-gray-700 p-2 flex items-center space-x-1 animate-scale-in"></div>
+
+    <!-- Modales -->
+    <div id="modalContainer"></div>
+
+    <!-- Offline Indicator -->
+    <div id="offlineIndicator" class="fixed top-0 left-0 right-0 bg-yellow-500 text-black text-center py-2 text-sm font-medium z-50 transform -translate-y-full transition-transform duration-300">
+        <span class="material-symbols-outlined text-sm align-middle mr-1">wifi_off</span>
+        Sin conexión - Trabajando offline
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
